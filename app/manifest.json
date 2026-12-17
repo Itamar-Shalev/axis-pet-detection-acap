@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "2.3.0",
+  "resources": {
+    "linux": {"user": {"groups": ["video"]}},
+    "deepLearningProcessor": {"enabled": true, "required": true}
+  },
+  "acapPackageConf": {
+    "setup": {
+      "friendlyName": "Pet Detection Lab",
+      "appName": "pet_detection",
+      "vendor": "Itamar Shalev",
+      "vendorId": "0000000000",
+      "vendorUrl": "https://github.com/Itamar-Shalev/axis-pet-detection-acap",
+      "version": "0.1.0",
+      "runMode": "respawn",
+      "compatibleOsVersions": [{"min": "13.0.114", "max": "13"}]
+    },
+    "configuration": {
+      "settingPage": "index.html",
+      "httpConfig": [
+        {"type": "directory", "access": "admin"},
+        {"type": "fastCgi", "name": "api.cgi", "access": "admin"}
+      ]
+    }
+  }
+}

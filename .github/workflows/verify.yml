@@ -1,0 +1,25 @@
+name: Verify ACAP
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Test detection logic, configuration and JavaScript
+        run: bash tests/run.sh
+      - name: Cross-compile and inspect the development EAP
+        run: python3 scripts/build.py --vendor-id 0000000000 --vendor "Validation build"
+      - name: Verify package integrity
+        working-directory: dist
+        run: sha256sum --check SHA256SUMS

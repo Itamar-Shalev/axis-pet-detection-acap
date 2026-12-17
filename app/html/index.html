@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Pet Detection Lab</title>
+  <link rel="stylesheet" href="app.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg hidden aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="paw" viewBox="0 0 32 32">
+      <path d="M3 10V6q0-3 3-3h4m12 0h4q3 0 3 3v4m0 12v4q0 3-3 3h-4m-12 0H6q-3 0-3-3v-4"/>
+      <g fill="currentColor" stroke="none">
+        <ellipse cx="8.7" cy="14" rx="2.2" ry="3.1" transform="rotate(-24 8.7 14)"/>
+        <ellipse cx="13.4" cy="10.1" rx="2.2" ry="3.1" transform="rotate(-9 13.4 10.1)"/>
+        <ellipse cx="18.6" cy="10.1" rx="2.2" ry="3.1" transform="rotate(9 18.6 10.1)"/>
+        <ellipse cx="23.3" cy="14" rx="2.2" ry="3.1" transform="rotate(24 23.3 14)"/>
+        <path d="M10 20q6-10 12 0c1.9 3.6-.9 6-4.1 4.6q-1.9-.8-3.8 0C10.9 26 8.1 23.6 10 20Z"/>
+      </g>
+    </symbol>
+    <symbol id="cat" viewBox="0 0 24 24">
+      <path d="M3.2 11.2 3 3l6 3.4a15 15 0 0 1 6 0L21 3l-.2 8.2C22.4 17 18.4 21 12 21S1.6 17 3.2 11.2Z"/>
+      <path d="M8.5 11.7v1.1m7-1.1v1.1M11 15l1 1 1-1M5 15.7l-4 1m18-1 4 1"/>
+    </symbol>
+    <symbol id="dog" viewBox="0 0 24 24">
+      <path d="M5 12v2.3C5 19 8 21 12 21s7-2 7-6.7V12M7 7l-1.6 4.7C4.5 14.2.5 13 .9 10.6l.9-4.9A3.2 3.2 0 0 1 5 3h2.5L10 4h4l2.5-1H19a3.2 3.2 0 0 1 3.2 2.7l.9 4.9c.4 2.4-3.6 3.6-4.5 1.1L17 7"/>
+      <path d="M9 11v1m6-1v1m-4.4 3h2.8L12 16.6Z"/>
+    </symbol>
+    <symbol id="chip" viewBox="0 0 24 24">
+      <rect x="5" y="5" width="14" height="14" rx="2"/>
+      <path d="M9 9h6v6H9zM9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/>
+    </symbol>
+    <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+    <symbol id="camera" viewBox="0 0 24 24">
+      <rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/>
+    </symbol>
+    <symbol id="full" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+    <symbol id="boxes" viewBox="0 0 24 24">
+      <path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><rect x="7" y="8" width="10" height="8" rx="1"/>
+    </symbol>
+    <symbol id="history" viewBox="0 0 24 24">
+      <path d="M3 4v6h6M3.5 10a9 9 0 1 1 1.1 7M12 7v5l3 2"/>
+    </symbol>
+    <symbol id="sliders" viewBox="0 0 24 24">
+      <path d="M3 7h3m5 0h10M3 17h10m5 0h3"/>
+      <circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>
+    </symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  </svg>
+
+  <header class="top">
+    <div class="wrap">
+      <div class="brand">
+        <svg class="logo" aria-hidden="true"><use href="#paw"/></svg>
+        <h1>Pet Detection Lab</h1>
+        <span class="version">v0.1.0</span>
+      </div>
+      <div class="health" aria-label="Detector status">
+        <span id="state" role="status">Connecting</span>
+        <span class="metric"><svg aria-hidden="true"><use href="#chip"/></svg><span id="backend">—</span></span>
+        <span class="metric"><svg aria-hidden="true"><use href="#pulse"/></svg><span id="speed">— fps</span></span>
+      </div>
+    </div>
+  </header>
+  <noscript>Enable JavaScript to view live detections and change settings.</noscript>
+  <main class="wrap">
+    <section class="panel monitor" aria-labelledby="monitor-title">
+      <div class="panel-title">
+        <h2 id="monitor-title"><svg aria-hidden="true"><use href="#camera"/></svg>Camera 1</h2>
+        <div class="controls">
+          <button type="button" id="toggle" aria-pressed="true" title="Show detection boxes">
+            <svg aria-hidden="true"><use href="#boxes"/></svg>Boxes
+          </button>
+          <button type="button" id="expand" aria-label="Fullscreen" title="Fullscreen">
+            <svg aria-hidden="true"><use href="#full"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="viewport">
+        <div id="picture">
+          <img id="video" alt="Live video from camera 1" hidden>
+          <div id="overlay" aria-hidden="true"></div>
+          <div id="stream-state" role="status">
+            <svg aria-hidden="true"><use href="#camera"/></svg>
+            <span id="stream-message">Opening live view…</span>
+            <button type="button" id="retry" hidden>Reconnect</button>
+          </div>
+        </div>
+        <button id="exit" type="button">Exit fullscreen</button>
+      </div>
+      <p id="warning" role="status" hidden></p>
+      <div class="counts">
+        <div class="cat">
+          <svg aria-hidden="true"><use href="#cat"/></svg>Cats
+          <strong id="cat-count">—</strong><span id="cat-state">Waiting</span>
+        </div>
+        <div class="dog">
+          <svg aria-hidden="true"><use href="#dog"/></svg>Dogs
+          <strong id="dog-count">—</strong><span id="dog-state">Waiting</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel settings" aria-labelledby="settings-title">
+      <div class="panel-title">
+        <h2 id="settings-title"><svg aria-hidden="true"><use href="#sliders"/></svg>Detection settings</h2>
+        <button id="undo" type="button" hidden>Undo</button>
+      </div>
+      <form id="config">
+        <fieldset id="fields" disabled>
+          <legend class="sr-only">Detection settings</legend>
+          <div class="switches">
+            <label class="cat">
+              <svg aria-hidden="true"><use href="#cat"/></svg>Cats
+              <input type="checkbox" role="switch" name="cats">
+            </label>
+            <label class="dog">
+              <svg aria-hidden="true"><use href="#dog"/></svg>Dogs
+              <input type="checkbox" role="switch" name="dogs">
+            </label>
+          </div>
+          <div class="setting">
+            <div><label for="confidence">Minimum confidence</label><output for="confidence">—</output></div>
+            <input type="range" id="confidence" name="confidence" min="20" max="95" aria-describedby="confidence-note">
+            <p id="confidence-note">Higher values filter out uncertain detections.</p>
+          </div>
+          <div class="setting">
+            <div><label for="confirm">Confirmation</label><output for="confirm">—</output></div>
+            <input type="range" id="confirm" name="confirm" min="1" max="5" aria-describedby="confirm-note">
+            <p id="confirm-note">Consecutive frames needed to start an event.</p>
+          </div>
+          <div class="setting">
+            <div><label for="hold">Hold time</label><output for="hold">—</output></div>
+            <input type="range" id="hold" name="hold" min="1" max="60" aria-describedby="hold-note">
+            <p id="hold-note">Keep the event active after the last sighting.</p>
+          </div>
+          <div class="setting">
+            <div><label for="fps">Analysis rate</label><output for="fps">—</output></div>
+            <input type="range" id="fps" name="fps" min="1" max="10" aria-describedby="fps-note">
+            <p id="fps-note">Lower the limit to reduce camera load.</p>
+          </div>
+          <button id="save" type="submit" disabled>
+            <svg aria-hidden="true"><use href="#check"/></svg><span>Save settings</span>
+          </button>
+        </fieldset>
+        <p id="feedback" role="status"></p>
+      </form>
+      <div class="rules">
+        <span>AXIS Rules</span>
+        <span id="rules-state" role="status">Connecting</span>
+      </div>
+    </section>
+
+    <section class="panel activity" aria-labelledby="activity-title">
+      <div class="panel-title">
+        <h2 id="activity-title"><svg aria-hidden="true"><use href="#history"/></svg>Recent activity</h2>
+        <span>Current session</span>
+      </div>
+      <ol id="entries"></ol>
+      <div id="empty">Loading activity…</div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>Pet Detection Lab <span aria-hidden="true">/</span> Itamar Shalev</span>
+    <span id="age">No frame yet</span>
+  </footer>
+</body>
+</html>
