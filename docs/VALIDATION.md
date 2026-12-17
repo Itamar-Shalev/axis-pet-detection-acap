@@ -3,6 +3,7 @@
 ## Checks performed during development
 
 - Cross-compiled with the AXIS ACAP Native SDK 13.0.0 for aarch64. The SDK validated the manifest and packaged the EAP.
+- Rebuilt the same EAP from a clean source directory with identical SDK, settings and source timestamp. Both builds were byte-for-byte identical.
 - Verified the executable architecture and runtime dependencies against the SDK sysroot. Checked the packaged file list, model hash, manifest and dashboard assets.
 - Tested species filtering, malformed tensors, confirmation and hold, simultaneous species, stale-state reset, bounded history, settings limits, persistence and failed writes.
 - Exercised 22 FastCGI requests in AArch64 emulation using Unix socket pairs, a substituted accept function and a simulated event status. These checks covered successful reads and writes, persistence and malformed or cross-origin requests. Binding to the camera's HTTP service still needs a device.

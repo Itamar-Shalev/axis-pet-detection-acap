@@ -1,5 +1,7 @@
 # Pet Detection Lab
 
+[![Verify ACAP](https://github.com/Itamar-Shalev/axis-pet-detection-acap/actions/workflows/verify.yml/badge.svg)](https://github.com/Itamar-Shalev/axis-pet-detection-acap/actions/workflows/verify.yml)
+
 **Cat and dog detection on an AXIS Q1728, with separate camera rules for each species.**
 
 [Itamar Shalev](https://github.com/Itamar-Shalev) · [התקנה ובדיקה בעברית](docs/QUICKSTART_HE.md) · [Build](#build-an-eap) · [Validation](docs/VALIDATION.md) · [API and events](docs/INTEGRATION.md)

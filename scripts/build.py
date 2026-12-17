@@ -111,6 +111,8 @@ def main():
     dependencies()
     if args.fetch_only:
         return
+    # Use the preview release date unless the builder supplies a source timestamp.
+    os.environ.setdefault("SOURCE_DATE_EPOCH", "1797465600")
     DIST.mkdir(exist_ok=True)
     # Stage on the project drive to support Docker Desktop bind mounts on Windows.
     with tempfile.TemporaryDirectory(dir=DIST, prefix="build-") as temp:
@@ -122,7 +124,7 @@ def main():
         else:
             user = ["--user", f"{os.getuid()}:{os.getgid()}"] if os.name == "posix" else []
             subprocess.run(["docker", "run", "--rm", *user, "-e", "HOME=/tmp",
-                            "--platform", "linux/amd64", "--network=none",
+                            "-e", "SOURCE_DATE_EPOCH", "--platform", "linux/amd64", "--network=none",
                             "--mount", f"type=bind,source={folder},target=/opt/app", "-w", "/opt/app",
                             "--entrypoint", "/bin/bash", SDK, "-ec",
                             '. /opt/axis/acapsdk/environment-setup* && exec "$@"', "build", *build],
